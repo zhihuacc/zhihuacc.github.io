@@ -15,7 +15,7 @@ This article explains roughly how traffic are forwarded in a k8s cluster in diff
 Assume `pod1` in host `nodeA` is sending a packet to `pod2` in host `nodeB`. Roughly, the packet will go as below.
 
 ```
-| pod1 10.244.1.5 | --(veth pair)--> | nodeA stack(enc) |--(phy network)--> | nodeB stack(dec) | --(veth pair)--> | pod2 10.244.2.8 |
+| pod1 10.244.1.5 | --(veth pair)--> | nodeA stack(enc) | --(phy network)--> | nodeB stack(dec) | --(veth pair)--> | pod2 10.244.2.8 |
 ```
 
 In `nodeA`'s kernel stack, it checks if the packet's dst ip is within this node. if yes, then forward it directly to the correspoinding veth interface. If no, it writes the packet to the physical NIC interface in hope that the physical network can forward the packet to the expected `nodeB`. It's the CNI plugins that reimplement each node's dataplane and make sure the pod packets are routed to the correct nodes and finally target pods.
